@@ -17,6 +17,18 @@ import { usePermissoes } from "../components/auth/usePermissoes";
 const fmtBRL = (v) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
 
+// Datas podem vir como "YYYY-MM-DD" ou ISO completo. Interpreta sempre no fuso
+// local (evita deslocar 1 dia) e nunca quebra a tela com valor inválido.
+const parseDia = (valor) => {
+  if (!valor) return null;
+  const d = new Date(`${String(valor).slice(0, 10)}T00:00:00`);
+  return isNaN(d.getTime()) ? null : d;
+};
+const fmtDia = (valor, padrao = "dd/MM/yyyy") => {
+  const d = parseDia(valor);
+  return d ? format(d, padrao, { locale: ptBR }) : "—";
+};
+
 // ── Status configs ──────────────────────────────────────────────────────────
 const SINISTRO_STATUS = {
   aberto:     { label: "Aberto",     cls: "bg-gray-100 text-gray-700" },
@@ -155,9 +167,8 @@ export default function Dashboard() {
   // ── BLOCO 1: Carteira ───────────────────────────────────────────────────
   const kpiCarteira = useMemo(() => {
     const vencendo30 = apolices.filter(a => {
-      if (!a.data_fim_apolice) return false;
-      const d = new Date(a.data_fim_apolice);
-      return d >= hoje && d <= em30 && !a.cancelada_para_revisao;
+      const d = parseDia(a.data_fim_apolice);
+      return d && d >= hoje && d <= em30 && !a.cancelada_para_revisao;
     }).length;
     return {
       total: apolices.length,
@@ -221,11 +232,10 @@ export default function Dashboard() {
   const alertas = useMemo(() => {
     const vencendo15 = apolices
       .filter(a => {
-        if (!a.data_fim_apolice) return false;
-        const d = new Date(a.data_fim_apolice);
-        return d >= hoje && d <= em15 && !a.renovada && !a.cancelada_para_revisao;
+        const d = parseDia(a.data_fim_apolice);
+        return d && d >= hoje && d <= em15 && !a.renovada && !a.cancelada_para_revisao;
       })
-      .sort((a, b) => new Date(a.data_fim_apolice) - new Date(b.data_fim_apolice))
+      .sort((a, b) => parseDia(a.data_fim_apolice) - parseDia(b.data_fim_apolice))
       .slice(0, 5);
     const semAtualizacao = sinistros.filter(s =>
       !['concluido','negado'].includes(s.status) && new Date(s.data_abertura) < ha7
@@ -548,7 +558,7 @@ export default function Dashboard() {
                 {a.numero_apolice}
               </Link>
               <span className="text-xs text-gray-400">{a.filial_nome}</span>
-              <span className="text-xs font-medium text-amber-600">{format(new Date(a.data_fim_apolice + 'T00:00:00'), "dd/MM/yyyy")}</span>
+              <span className="text-xs font-medium text-amber-600">{fmtDia(a.data_fim_apolice)}</span>
             </div>
           ))}
           {kpiCarteira.vencendo30 > 5 && (
