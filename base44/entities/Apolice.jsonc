@@ -80,6 +80,10 @@
     "id_objeto": {
       "type": "string"
     },
+    "modelo_veiculo": {
+      "type": "string",
+      "description": "Modelo do ve\u00edculo informado na emiss\u00e3o (individual ou em lote). Exibido no certificado da ap\u00f3lice."
+    },
     "renovada": {
       "type": "boolean",
       "default": false

@@ -1,6 +1,5 @@
 import React from 'react';
-import { maskPII, formatCPFCNPJ } from "../../utils/maskPII";
-import { usePermissoes } from "../auth/usePermissoes";
+import { formatCPFCNPJ } from "../../utils/maskPII";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,9 +73,8 @@ const isElegivelRenovacao = (apolice) => {
 };
 
 export default function PoliciesTable({ apolices, isLoading, onRefresh, selectedIds, onToggleSelect, onSelectAll }) {
-  const { user } = usePermissoes();
-  const isSuperAdmin = user?.perfil === 'super_administrador';
-  const exibirCPFCNPJ = (valor) => isSuperAdmin ? formatCPFCNPJ(valor) : maskPII(valor);
+  const exibirCPFCNPJ = (valor) => formatCPFCNPJ(valor);
+  const exibirPlaca = (valor) => (valor ? String(valor).trim().toUpperCase() : '—');
   const hasSelection = !!onToggleSelect;
   const allSelected = hasSelection && apolices.length > 0 && apolices.every(a => selectedIds?.has(a.id));
   const someSelected = hasSelection && apolices.some(a => selectedIds?.has(a.id));
@@ -136,8 +134,8 @@ export default function PoliciesTable({ apolices, isLoading, onRefresh, selected
             <TableHead className="text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-600 w-32">
               CPF do Segurado
             </TableHead>
-            <TableHead className="text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-600 w-28">
-              Placa
+            <TableHead className="text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-600 w-32">
+              Placa / Modelo
             </TableHead>
             <TableHead className="text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-600 w-28">
               Início de Vigência
@@ -210,7 +208,12 @@ export default function PoliciesTable({ apolices, isLoading, onRefresh, selected
                 </div>
               </TableCell>
               <TableCell className="py-3">
-                <span className="text-sm font-mono font-semibold text-slate-700 truncate">{maskPII(apolice.id_objeto)}</span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-mono font-semibold text-slate-700 truncate">{exibirPlaca(apolice.id_objeto)}</span>
+                  {apolice.modelo_veiculo && (
+                    <span className="text-xs text-slate-500 truncate max-w-40" title={apolice.modelo_veiculo}>{apolice.modelo_veiculo}</span>
+                  )}
+                </div>
               </TableCell>
               <TableCell className="py-3">
                 <span className="text-sm text-slate-600">

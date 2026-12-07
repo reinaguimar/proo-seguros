@@ -68,6 +68,7 @@ export default function RenovarApolice() {
             produtos: data.produtos || [],
             premio_bruto: data.premio_bruto_total.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
             id_objeto: data.id_objeto,
+            modelo_veiculo: data.modelo_veiculo || '',
             data_movimento: format(new Date(), 'yyyy-MM-dd'),
             rcfv_lmi: data.rcfv_lmi || 100000
           });
@@ -322,6 +323,7 @@ export default function RenovarApolice() {
         premio_bruto_total: parseCurrency(formData.premio_bruto),
         produtos: formData.produtos,
         id_objeto: formData.id_objeto,
+        ...(formData.modelo_veiculo ? { modelo_veiculo: formData.modelo_veiculo } : {}),
         filial_id: apoliceOriginal.filial_id,
         filial_codigo_susep: apoliceOriginal.filial_codigo_susep,
         filial_nome: apoliceOriginal.filial_nome,

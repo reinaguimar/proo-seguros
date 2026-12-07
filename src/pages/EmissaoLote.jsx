@@ -11,11 +11,11 @@ import {
 
 // ─── Exemplo de CSV para download ─────────────────────────────────────────────
 const baixarExemploCSV = () => {
-  const cabecalho = "filial;cpf_segurado;cpf_beneficiario;placa;data_inicio_apolice;data_movimento;valor_lmi;premio_bruto";
+  const cabecalho = "filial;cpf_segurado;cpf_beneficiario;placa;data_inicio_apolice;data_movimento;valor_lmi;premio_bruto;modelo_veiculo";
   const linhasExemplo = [
-    "Proo Matriz;11122233344;11122233344;ABC1D23;01/09/2026;01/09/2026;30000,00;150,00",
-    "Proo Matriz;22233344455;22233344455;DEF4G56;01/09/2026;01/09/2026;50000,00;200,00",
-    "Proo Filial SP;33344455566;33344455566;GHI7H89;01/09/2026;01/09/2026;30000,00;150,00",
+    "Proo Matriz;11122233344;11122233344;ABC1D23;01/09/2026;01/09/2026;30000,00;150,00;Fiat Argo 1.3",
+    "Proo Matriz;22233344455;22233344455;DEF4G56;01/09/2026;01/09/2026;50000,00;200,00;VW Polo Track",
+    "Proo Filial SP;33344455566;33344455566;GHI7H89;01/09/2026;01/09/2026;30000,00;150,00;Hyundai HB20",
   ];
   const conteudo = [cabecalho, ...linhasExemplo].join("\n");
   const blob = new Blob(["\uFEFF" + conteudo], { type: "text/csv;charset=utf-8;" });
@@ -226,6 +226,7 @@ const parseCSV = (text) => {
       cpf_segurado: cpfSeg,
       cpf_beneficiario: cpfBen,
       placa: (cols[3] || "").trim(),
+      modelo_veiculo: (cols[8] || "").trim(),
       data_inicio: parseDate((cols[4] || "").trim()),
       data_movimento: parseDate((cols[5] || "").trim()),
       lmi_geral: parseBRL((cols[6] || "").trim()),
@@ -457,6 +458,7 @@ export default function EmissaoLote() {
       produtos: produtosSelecionados,
       rcfv_lmi: rcfvLmiSelecionado,
       id_objeto: row._placa_norm || row.placa,
+      ...(row.modelo_veiculo ? { modelo_veiculo: row.modelo_veiculo } : {}),
       filial_id: filial.id,
       filial_codigo_susep: filial.codigo_susep,
       filial_nome: filial.nome,
@@ -468,6 +470,10 @@ export default function EmissaoLote() {
       const orig = row._apoliceOriginal;
       apoliceData.renovacao_de = orig.id;
       apoliceData.numero_renovacao = (orig.numero_renovacao || 0) + 1;
+      // Sem modelo no CSV: herda o modelo do veículo da apólice renovada
+      if (!apoliceData.modelo_veiculo && orig.modelo_veiculo) {
+        apoliceData.modelo_veiculo = orig.modelo_veiculo;
+      }
     }
 
     coberturas.forEach((c, i) => {
@@ -701,7 +707,7 @@ export default function EmissaoLote() {
           >
             <Upload className="w-8 h-8 text-slate-400 mx-auto mb-3" />
             <p className="text-sm font-medium text-slate-700">Clique para selecionar o CSV</p>
-            <p className="text-xs text-slate-400 mt-1">Formato: filial;CPF segurado;CPF beneficiario;Placa;data inicio apolice;data do movimento;valor lmi;premio bruto</p>
+            <p className="text-xs text-slate-400 mt-1">Formato: filial;CPF segurado;CPF beneficiario;Placa;data inicio apolice;data do movimento;valor lmi;premio bruto;modelo do veiculo (opcional)</p>
             <input ref={fileRef} type="file" accept=".csv,.txt" className="hidden" onChange={handleFile} />
           </div>
 
@@ -834,6 +840,7 @@ export default function EmissaoLote() {
                     <th className="px-3 py-2 font-semibold text-slate-600">Tipo</th>
                     <th className="px-3 py-2 font-semibold text-slate-600">CPF Segurado</th>
                     <th className="px-3 py-2 font-semibold text-slate-600">Placa</th>
+                    <th className="px-3 py-2 font-semibold text-slate-600">Modelo</th>
                     <th className="px-3 py-2 font-semibold text-slate-600">Início Vig.</th>
                     <th className="px-3 py-2 font-semibold text-slate-600">Fim Vig.</th>
                     <th className="px-3 py-2 font-semibold text-slate-600">LMI</th>
@@ -859,6 +866,7 @@ export default function EmissaoLote() {
                         </td>
                         <td className="px-3 py-2 font-mono text-xs">{row.cpf_segurado}</td>
                         <td className="px-3 py-2 font-mono font-semibold">{row._placa_norm || row.placa || <span className="text-red-400 italic">ausente</span>}</td>
+                        <td className="px-3 py-2 text-xs">{row.modelo_veiculo || <span className="text-slate-300">—</span>}</td>
                         <td className="px-3 py-2 text-xs whitespace-nowrap">{formatDateBR(row.data_inicio)}</td>
                         <td className="px-3 py-2 text-xs whitespace-nowrap">{calcFimVigencia(row.data_inicio)}</td>
                         <td className="px-3 py-2">{row.lmi_geral.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>

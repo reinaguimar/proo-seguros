@@ -95,6 +95,19 @@ export default function Step1InfoGerais({ formData, onInputChange, onValidityCha
         />
         <p className="text-xs text-slate-500">Este campo é essencial para gerar o número da apólice.</p>
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="modelo_veiculo" className="font-medium text-slate-700">
+          Modelo do veículo
+        </Label>
+        <Input
+          id="modelo_veiculo"
+          value={formData.modelo_veiculo || ''}
+          onChange={(e) => onInputChange('modelo_veiculo', e.target.value)}
+          placeholder="Ex.: Fiat Argo 1.3 Drive"
+          className="border-slate-200 focus:border-blue-500"
+        />
+        <p className="text-xs text-slate-500">Aparecerá no certificado da apólice.</p>
+      </div>
     </div>
   );
 }

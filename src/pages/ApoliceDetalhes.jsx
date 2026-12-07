@@ -493,7 +493,7 @@ export default function ApoliceDetalhes() {
             <div className="cert-section-title" style={{ color: corPrimaria, borderColor: corPrimaria + '30' }}>Dados do Veiculo</div>
             <div className="cert-grid cert-grid-3">
               <div className="cert-cell"><div className="cert-cell-label">Placa / Chassi</div><div className="cert-cell-value" style={{ fontFamily: 'monospace' }}>{apolice.id_objeto || '-'}</div></div>
-              <div className="cert-cell"><div className="cert-cell-label">Marca / Modelo</div><div className="cert-cell-value">-</div></div>
+              <div className="cert-cell"><div className="cert-cell-label">Marca / Modelo</div><div className="cert-cell-value">{apolice.modelo_veiculo || '-'}</div></div>
               <div className="cert-cell"><div className="cert-cell-label">Ano</div><div className="cert-cell-value">-</div></div>
             </div>
           </div>

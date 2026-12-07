@@ -250,6 +250,7 @@ export default function RevisarApolice() {
         produtos: formData.produtos,
         rcfv_lmi: formData.produtos.includes("RCFV") ? rcfvLmiApolice : undefined,
         id_objeto: apoliceOriginal.id_objeto,
+        ...(apoliceOriginal.modelo_veiculo ? { modelo_veiculo: apoliceOriginal.modelo_veiculo } : {}),
         apolice_revisada_de: apoliceOriginal.id
       };
 
