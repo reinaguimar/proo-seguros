@@ -72,6 +72,20 @@ export default function Layout({ children }) {
   const userCargo = currentUser?.cargo || "Designer";
   const [matriz, setMatriz] = useState(null);
 
+  // Bloqueio de acesso ao sistema Proo antigo (migrado para o Sistema OON).
+  // Somente o administrador OON (Reinaldo) pode acessar.
+  const ALLOWLIST = ["reinaldo.aguimar@oonseguradora.com"];
+  const [acessoLiberado, setAcessoLiberado] = useState(null); // null = verificando
+  useEffect(() => {
+    base44.auth.me()
+      .then((u) => {
+        const email = String(u?.email || "").toLowerCase();
+        const ok = ALLOWLIST.includes(email) || !!u?.is_oon_super;
+        setAcessoLiberado(ok);
+      })
+      .catch(() => setAcessoLiberado(false));
+  }, []);
+
   useEffect(() => {
     const carregarMatriz = async () => {
       try {
@@ -83,6 +97,26 @@ export default function Layout({ children }) {
     };
     carregarMatriz();
   }, []);
+
+  if (acessoLiberado === null) {
+    return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#64748b", fontFamily: "sans-serif" }}>Verificando acesso…</div>;
+  }
+  if (acessoLiberado === false) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc", padding: "24px", fontFamily: "sans-serif" }}>
+        <div style={{ maxWidth: 480, textAlign: "center", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: "40px 32px" }}>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: "#fef2f2", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <Shield style={{ width: 28, height: 28, color: "#dc2626" }} />
+          </div>
+          <h1 style={{ fontSize: 20, fontWeight: 600, color: "#0f172a", margin: "0 0 8px" }}>Sistema indisponível</h1>
+          <p style={{ fontSize: 14, color: "#475569", lineHeight: 1.6, margin: 0 }}>
+            Este ambiente foi migrado para o <b>Sistema OON</b>. O acesso a este sistema está encerrado.
+            Procure a administração da OON Seguradora para acessar o novo ambiente.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
